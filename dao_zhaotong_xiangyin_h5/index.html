@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>道昭通｜相因 AR 方言互动</title>
+<style>
+  :root{
+    --ink:#6b2a38;
+    --green:#2f5f3c;
+    --paper:#e8c5cb;
+    --panel:#f7dbe0;
+    --dark:#44212a;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:#21161a;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);}
+  body{display:flex;justify-content:center;align-items:flex-start;min-height:100vh;}
+  .phone{
+    position:relative;
+    width:min(100vw,430px);
+    aspect-ratio: 2760 / 3807;
+    overflow:hidden;
+    background:#e8c5cb;
+    box-shadow:0 0 0 1px rgba(255,255,255,.1), 0 18px 40px rgba(0,0,0,.35);
+  }
+  .layer{position:absolute;display:block;user-select:none;pointer-events:none}
+  .bg{left:0;top:0;width:100%;height:100%;object-fit:cover}
+  .logo{right:2.6%;top:0.5%;width:25.3%;opacity:.88}
+  .right-text{right:3.4%;top:17.2%;width:18.2%;opacity:.95}
+  .word{left:-1.8%;top:-0.7%;width:54.0%;opacity:.96}
+  .left-texture{left:0;top:0;width:9.7%;height:66.2%;object-fit:cover;opacity:.48}
+  .cloud{
+    left:0;top:41.2%;width:88.0%;
+    opacity:.92;
+    transform-origin:50% 50%;
+    animation: cloudFloat 5.8s ease-in-out infinite;
+  }
+  .rider{
+    left:1.4%;top:51.6%;width:86.1%;
+    transform-origin:48% 60%;
+    animation: deerRun 1.95s ease-in-out infinite;
+    filter: drop-shadow(0 5px 3px rgba(74,32,39,.12));
+  }
+  .speech{
+    left:37.6%;top:30.5%;width:38.4%;
+    transform-origin:20% 90%;
+    animation: speechPop 2.7s ease-in-out infinite;
+  }
+  .seller{
+    right:-1.4%;top:43.5%;width:39.1%;
+    transform-origin:70% 60%;
+    animation: sellerWave 2.25s ease-in-out infinite;
+  }
+  .bottom-text{left:7.0%;bottom:2.6%;width:46.9%;opacity:.96}
+
+  /* 交互 UI：不破坏海报排版，采用半透明小浮层 */
+  .ui{
+    position:absolute;left:5%;right:5%;bottom:8.6%;
+    display:grid;grid-template-columns:1fr 1fr;gap:8px;z-index:20;
+  }
+  .ui button{
+    border:1px solid rgba(107,42,56,.55);
+    background:rgba(255,241,236,.82);
+    color:var(--ink);
+    border-radius:999px;
+    padding:9px 8px;
+    font-weight:700;
+    font-size:13px;
+    backdrop-filter:blur(4px);
+  }
+  .ui button.primary{background:rgba(107,42,56,.88);color:#fff;}
+  .toast{
+    position:absolute;left:7%;right:7%;top:72.5%;z-index:22;
+    min-height:48px;padding:10px 14px;border-radius:16px;
+    border:1px solid rgba(107,42,56,.45);
+    background:rgba(255,247,242,.82);
+    color:var(--ink);font-size:13px;line-height:1.55;
+    backdrop-filter:blur(6px);
+  }
+  .stamp{
+    position:absolute;right:8%;top:69%;z-index:23;
+    width:78px;height:78px;border:3px solid #a52d32;border-radius:50%;
+    color:#a52d32;background:rgba(255,248,240,.7);
+    display:flex;align-items:center;justify-content:center;text-align:center;
+    font-weight:800;font-size:15px;line-height:1.2;
+    transform:rotate(-12deg) scale(0);
+    opacity:0;
+  }
+  .active .stamp{animation: stampIn .55s cubic-bezier(.2,1.4,.4,1) forwards}
+  .active .rider{animation: deerRunFast .72s ease-in-out 5}
+  .active .cloud{animation: cloudDash .72s ease-in-out 5}
+  .active .speech{animation: speechSuccess .72s ease-in-out 5}
+  .active .seller{animation: sellerHappy .72s ease-in-out 5}
+
+  .hint{
+    position:absolute;left:6%;bottom:0.8%;right:6%;
+    font-size:11px;line-height:1.45;color:rgba(72,31,39,.78);
+    text-align:center;z-index:21;
+  }
+
+  @keyframes cloudFloat{
+    0%,100%{transform:translateX(0) translateY(0)}
+    50%{transform:translateX(1.2%) translateY(-1.0%)}
+  }
+  @keyframes deerRun{
+    0%,100%{transform:translateY(0) rotate(0deg)}
+    50%{transform:translateY(-1.2%) rotate(-.6deg)}
+  }
+  @keyframes speechPop{
+    0%,100%{transform:scale(1) rotate(0deg);opacity:.96}
+    50%{transform:scale(1.035) rotate(-1deg);opacity:1}
+  }
+  @keyframes sellerWave{
+    0%,100%{transform:rotate(0deg)}
+    50%{transform:rotate(1.8deg)}
+  }
+  @keyframes deerRunFast{
+    0%,100%{transform:translateX(0) translateY(0) rotate(0)}
+    50%{transform:translateX(1.8%) translateY(-3.2%) rotate(-1.4deg)}
+  }
+  @keyframes cloudDash{
+    0%,100%{transform:translateX(0) scale(1)}
+    50%{transform:translateX(3.2%) scale(1.015)}
+  }
+  @keyframes speechSuccess{
+    0%,100%{transform:scale(1) rotate(0);filter:none}
+    50%{transform:scale(1.08) rotate(-2deg);filter:drop-shadow(0 0 10px rgba(255,255,255,.7))}
+  }
+  @keyframes sellerHappy{
+    0%,100%{transform:translateY(0) rotate(0)}
+    50%{transform:translateY(-2.2%) rotate(3deg)}
+  }
+  @keyframes stampIn{
+    from{transform:rotate(-18deg) scale(0);opacity:0}
+    to{transform:rotate(-12deg) scale(1);opacity:1}
+  }
+
+  @media (max-width:360px){
+    .ui button{font-size:12px;padding:8px 6px}
+    .toast{font-size:12px}
+  }
+</style>
+</head>
+<body>
+  <main class="phone" id="app">
+    <img class="layer bg" src="assets/bg.png" alt="">
+    <img class="layer left-texture" src="assets/left_texture.png" alt="">
+    <img class="layer logo" src="assets/logo.png" alt="道昭通">
+    <img class="layer right-text" src="assets/right_text.png" alt="">
+    <img class="layer word" src="assets/word_xiangyin.png" alt="相因">
+    <img class="layer cloud" src="assets/cloud.png" alt="">
+    <img class="layer seller" src="assets/seller.png" alt="摊主">
+    <img class="layer rider" src="assets/rider_deer.png" alt="骑鹿佣">
+    <img class="layer speech" src="assets/speech.png" alt="相因点嘛">
+    <img class="layer bottom-text" src="assets/bottom_text.png" alt="相因说明">
+
+    <div class="toast" id="toast">点击“开始识别”，对手机说出“相因”。识别成功后，骑鹿俑、浮云和摊主会触发动态反馈。</div>
+    <div class="stamp" id="stamp">相因<br>达人</div>
+
+    <div class="ui">
+      <button class="primary" onclick="startSpeech()">开始识别</button>
+      <button onclick="demoSuccess()">演示动效</button>
+      <button onclick="playDialect()">播放示范</button>
+      <button onclick="resetScene()">重置界面</button>
+    </div>
+    <div class="hint">微信内若无法调用语音识别，可用于扫码展示界面与演示动效；正式上线建议接入微信小程序录音识别接口。</div>
+  </main>
+
+<script>
+const app = document.getElementById('app');
+const toast = document.getElementById('toast');
+
+function setToast(text){ toast.innerHTML = text; }
+
+function success(){
+  app.classList.remove('active');
+  void app.offsetWidth;
+  app.classList.add('active');
+  setToast('识别成功：<b>相因</b>。意思是便宜、有性价比。赶场遇到相因货，买得欢喜又划算。');
+}
+
+function resetScene(){
+  app.classList.remove('active');
+  setToast('点击“开始识别”，对手机说出“相因”。识别成功后，骑鹿俑、浮云和摊主会触发动态反馈。');
+}
+
+function demoSuccess(){
+  success();
+}
+
+function playDialect(){
+  if(!('speechSynthesis' in window)){
+    setToast('当前浏览器不支持语音播放。');
+    return;
+  }
+  const u = new SpeechSynthesisUtterance('相因，相因点嘛。这个苹果相因得很。');
+  u.lang = 'zh-CN';
+  u.rate = 0.88;
+  window.speechSynthesis.cancel();
+  window.speechSynthesis.speak(u);
+  setToast('正在播放示范：相因，相因点嘛。这个苹果相因得很。');
+}
+
+function startSpeech(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR){
+    setToast('当前微信浏览器通常不支持网页语音识别。请点击“演示动效”；正式小程序版本可接入微信录音 + 云端语音识别。');
+    return;
+  }
+  const recognition = new SR();
+  recognition.lang = 'zh-CN';
+  recognition.continuous = false;
+  recognition.interimResults = false;
+  setToast('正在听……请说：相因');
+  recognition.onresult = function(event){
+    const txt = event.results[0][0].transcript.replace(/\s/g,'');
+    if(txt.includes('相因') || txt.includes('乡音') || txt.includes('相应')){
+      success();
+    }else{
+      setToast('识别到：“'+txt+'”。请再试一次，说“相因”。');
+    }
+  };
+  recognition.onerror = function(){
+    setToast('未能调用麦克风。请检查权限，或点击“演示动效”。');
+  };
+  recognition.start();
+}
+</script>
+</body>
+</html>
